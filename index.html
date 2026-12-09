@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>AquaFlow</title>
+  <style>
+    :root{--bg1:#0b1220;--bg2:#0f1b2e;--card:rgba(255,255,255,.05);--border:rgba(255,255,255,.09);--text:#e8f1f9;--muted:#8fa3b8;--accent:#38bdf8;--accent2:#22d3ee}
+    [data-theme="light"]{--bg1:#eef4fb;--bg2:#ffffff;--card:rgba(15,30,50,.05);--border:rgba(15,30,50,.1);--text:#0d1b2a;--muted:#5b7186}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--text);min-height:100vh;padding:16px 16px 40px;transition:background .3s}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{width:46px;height:46px;border-radius:14px;flex:none;background:linear-gradient(135deg,#3b82f6,#22d3ee);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(34,211,238,.35)}
+    .h-title{font-size:20px;font-weight:700}
+    .h-date{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .h-actions{margin-left:auto;display:flex;gap:8px}
+    .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .streak-chip{padding:0 12px;height:40px;border-radius:12px;border:1px solid rgba(249,115,22,.4);background:rgba(249,115,22,.12);color:#fb923c;font-weight:700;display:flex;align-items:center;gap:6px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:14px}
+    .ring-wrap{display:flex;justify-content:center;padding:6px 0 14px}
+    .ring{width:240px;height:240px;position:relative}
+    .track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:10}
+    [data-theme="light"] .track{stroke:rgba(15,30,50,.08)}
+    .prog{fill:none;stroke:url(#afgrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:691.15;stroke-dashoffset:691.15;transition:stroke-dashoffset .7s ease}
+    .ring-center{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .big{font-size:44px;font-weight:800;line-height:1}
+    .big small{font-size:15px;font-weight:600;color:var(--muted);margin-left:4px}
+    .sub{font-size:13px;color:var(--muted)}
+    .pct{margin-top:6px;font-size:13px;font-weight:700;color:var(--accent2);border:1px solid rgba(34,211,238,.35);padding:3px 12px;border-radius:999px}
+    @keyframes afwave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .hello{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+    .hint{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:16px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .portion{border:1px solid var(--border);background:var(--card);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--text);transition:transform .1s,background .2s}
+    .portion:active{transform:scale(.96)}
+    .p-ico{width:38px;height:38px;border-radius:11px;flex:none;background:rgba(56,189,248,.15);display:flex;align-items:center;justify-content:center}
+    .p-val{font-size:16px;font-weight:700}
+    .p-name{font-size:12px;color:var(--muted)}
+    .custom{display:flex;gap:10px;margin-bottom:12px}
+    .custom input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;padding:0 16px;height:48px;outline:none;min-width:0}
+    .custom input::placeholder{color:var(--muted)}
+    .btn{border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;padding:0 22px;height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary{background:linear-gradient(135deg,#38bdf8,#22d3ee);color:#04263a}
+    .btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text);flex:1}
+    .btn-danger{background:linear-gradient(135deg,#f4587a,#ef4444);color:#fff;width:100%}
+    .row{display:flex;gap:10px}
+    .streak-card{display:flex;align-items:center;gap:14px}
+    .streak-fire{width:52px;height:52px;border-radius:16px;background:rgba(249,115,22,.15);display:flex;align-items:center;justify-content:center;font-size:24px}
+    .streak-num{font-size:30px;font-weight:800}
+    .streak-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .cal-head b{font-size:16px;text-transform:capitalize}
+    .cal-nav{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:16px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .cal-wd{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
+    .cal-day{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--border);cursor:pointer}
+    .cal-day.empty{visibility:hidden}
+    .cal-day.today{outline:2px solid var(--accent2)}
+    .cal-info{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.5}
+    .ach{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--border);margin-bottom:8px;opacity:.4;filter:grayscale(1)}
+    .ach.on{opacity:1;filter:none;border-color:rgba(34,211,238,.4)}
+    .ach-ico{font-size:26px;width:44px;height:44px;border-radius:12px;background:rgba(56,189,248,.12);display:flex;align-items:center;justify-content:center;flex:none}
+    .ach-name{font-size:15px;font-weight:700}
+    .ach-desc{font-size:12px;color:var(--muted)}
+    .overlay{position:fixed;inset:0;background:rgba(3,8,16,.7);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+    .overlay.open{display:flex}
+    .sheet{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:afup .25s ease}
+    @keyframes afup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+    .sheet h3{font-size:17px;margin:18px 0 10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+    .sheet h3:first-child{margin-top:0}
+    .field{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+    .field label{font-size:15px}
+    .field input{width:90px;text-align:right;background:transparent;border:none;color:var(--text);font-size:16px;font-weight:700;outline:none}
+    .field input.wide{width:100%;text-align:left}
+    .sheet-actions{display:flex;gap:10px;margin-top:16px}
+    .ver-line{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+    .ver-line b{color:var(--accent2);cursor:pointer}
+    .modal{position:fixed;inset:0;background:rgba(3,8,16,.75);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+    .modal.open{display:flex}
+    .modal-box{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:24px;text-align:center}
+    .modal-box .mi{font-size:40px;margin-bottom:10px}
+    .modal-box h2{font-size:19px;margin-bottom:8px}
+    .modal-box p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:18px}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(15,27,42,.95);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:14px;font-size:14px;z-index:70;display:none;max-width:86%;text-align:center}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg></div>
+  <div>
+    <div class="h-title">AquaFlow</div>
+    <div class="h-date" id="dateLine"></div>
+  </div>
+  <div class="h-actions">
+    <div class="streak-chip">🔥 <span id="streakTop">0</span></div>
+    <button class="icon-btn" id="themeBtn">🌙</button>
+    <button class="icon-btn" id="settingsBtn">⚙️</button>
+  </div>
+</header>
+
+<div class="card">
+  <div class="ring-wrap">
+    <div class="ring">
+      <svg width="240" height="240" viewBox="0 0 240 240" style="transform:rotate(-90deg)">
+        <defs><linearGradient id="afgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+        <circle class="track" cx="120" cy="120" r="110"/>
+        <circle class="prog" id="progCircle" cx="120" cy="120" r="110"/>
+      </svg>
+      <div style="position:absolute;left:50%;top:50%;width:172px;height:172px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:1;pointer-events:none">
+        <div id="water" style="position:absolute;left:0;right:0;bottom:0;height:0%;transition:height .7s ease;background:linear-gradient(180deg,rgba(56,189,248,.55),rgba(34,211,238,.85))">
+          <svg viewBox="0 0 1200 40" preserveAspectRatio="none" style="position:absolute;top:-12px;left:0;width:200%;height:16px;animation:afwave 5s linear infinite">
+            <path d="M0,20 C150,38 350,2 600,20 C850,38 1050,2 1200,20 L1200,40 L0,40 Z" fill="rgba(56,189,248,.55)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="ring-center">
+        <svg width="20" height="24" viewBox="0 0 24 24" fill="#22d3ee" style="margin-bottom:4px"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg>
+        <div class="big"><span id="todayMl">0</span><small>мл</small></div>
+        <div class="sub">из <span id="goalLabel">2 000</span> мл</div>
+        <div class="pct" id="pctLabel">0%</div>
+      </div>
+    </div>
+  </div>
+  <div class="hello" id="greet">Добрый день!</div>
+  <div class="hint" id="hint"></div>
+  <div class="grid" id="portions"></div>
+  <div class="custom">
+    <input id="customMl" type="number" inputmode="numeric" placeholder="Свой объём, мл" min="1">
+    <button class="btn btn-primary" id="addBtn">Добавить</button>
+  </div>
+  <div class="row">
+    <button class="btn btn-ghost" id="undoBtn">↩ Отменить последнее</button>
+    <button class="btn btn-ghost" id="clearBtn" style="flex:none;width:64px">🗑</button>
+  </div>
+</div>
+
+<div class="card streak-card">
+  <div class="streak-fire">🔥</div>
+  <div>
+    <div class="streak-label">Серия привычек</div>
+    <div class="streak-num" id="streakBig">0</div>
+  </div>
+</div>
+
+<div class="row" style="margin-bottom:14px">
+  <button class="btn btn-ghost" id="calBtn">📅 Календарь</button>
+  <button class="btn btn-ghost" id="achBtn">🏆 Достижения</button>
+</div>
+
+<div class="overlay" id="calOverlay">
+  <div class="sheet">
+    <h3 style="margin-top:0">Календарь</h3>
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev">‹</button>
+      <b id="calTitle"></b>
+      <button class="cal-nav" id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-info" id="calInfo"></div>
+    <div class="sheet-actions"><button class="btn btn-ghost" id="calClose">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="achOverlay">
+  <div class="sheet">
+    <h3 style="margin-top:0">Достижения</h3>
+    <div id="achList"></div>
+    <div class="sheet-actions"><button class="btn btn-ghost" id="achClose">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <h3>Дневная норма, мл</h3>
+    <div class="field"><label>Цель</label><input id="setGoal" type="number" inputmode="numeric"></div>
+    <h3>Размеры быстрых порций</h3>
+    <div class="field"><label>Стакан</label><input id="setP0" type="number" inputmode="numeric"><span style="color:var(--muted);font-size:13px">мл</span></div>
+    <div class="field"><label>Кружка</label><input id="setP1" type="number" inputmode="numeric"><span style="color:var(--muted);font-size:13px">мл</span></div>
+    <div class="field"><label>Бутылка</label><input id="setP2" type="number" inputmode="numeric"><span style="color:var(--muted);font-size:13px">мл</span></div>
+    <div class="field"><label>Большая</label><input id="setP3" type="number" inputmode="numeric"><span style="color:var(--muted);font-size:13px">мл</span></div>
+    <h3>Имя (для приветствия)</h3>
+    <div class="field"><input id="setName" class="wide" placeholder="Введите имя"></div>
+    <h3>Уведомления</h3>
+    <div class="field"><label>Напоминание пить</label><button class="btn btn-ghost" id="remToggle" style="flex:none;height:38px;padding:0 16px">Выкл</button></div>
+    <div class="field"><label>Интервал, мин</label><input id="remMins" type="number" inputmode="numeric"></div>
+    <button class="btn btn-ghost" id="remTest" style="width:100%">🔔 Тест уведомления</button>
+    <h3>Данные</h3>
+    <button class="btn btn-danger" id="resetBtn">🗑 Сбросить всю историю</button>
+    <div class="ver-line">AquaFlow v<span id="verNow"></span> · <b id="checkUpd">проверить обновления</b></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="closeSettings">Закрыть</button>
+      <button class="btn btn-primary" id="saveSettings">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="updModal">
+  <div class="modal-box">
+    <div class="mi">💧</div>
+    <h2>Вышла версия <span id="updVer"></span>!</h2>
+    <p id="updNotes"></p>
+    <button class="btn btn-primary" id="updDownload" style="width:100%;margin-bottom:10px">Скачать и установить</button>
+    <button class="btn btn-ghost" id="updLater" style="width:100%">Не сейчас</button>
+  </div>
+</div>
+
+<!-- своё окошко подтверждения (вместо заблокированного confirm) -->
+<div class="modal" id="dlgModal">
+  <div class="modal-box">
+    <div class="mi">🗑</div>
+    <h2>Ты уверен?</h2>
+    <p id="dlgMsg"></p>
+    <button class="btn btn-danger" id="dlgYes" style="margin-bottom:10px">Да, удалить</button>
+    <button class="btn btn-ghost" id="dlgNo" style="width:100%">Отмена</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  /* ═══ ОБНОВЛЕНИЕ: впиши свой логин GitHub, когда создадим репозиторий ═══ */
+  const APP_VERSION = '2.0.0';
+  const UPDATE_URL  = 'https://raw.githubusercontent.com/ТВОЙ_ЛОГИН/aquaflow/main/version.json';
+  /* ═══════════════════════════════════════════════════════════════════════ */
+
+  const KEY = 'aquaflow_v1';
+  let state = {
+    entries: [],
+    settings: { goal: 2000, name: 'Василий', portions: [250,350,500,750], theme: 'dark', reminder: {on:false, mins:60} },
+    dismissed: ''
+  };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = Object.assign(state, s); } catch(e){}
+  state.settings.reminder = state.settings.reminder || {on:false, mins:60};
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const $ = id => document.getElementById(id);
+  const dayKey = ts => { const d = new Date(ts); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  const today = () => dayKey(Date.now());
+  const fmt = n => n.toLocaleString('ru-RU');
+  const sumDay = key => state.entries.filter(e => dayKey(e.t) === key).reduce((s,e) => s + e.ml, 0);
+  const todayTotal = () => sumDay(today());
+
+  /* ── СЕРИЯ: считается из истории. Достиг цели за день = день засчитан ── */
+  function goalDays(){
+    const sums = {};
+    state.entries.forEach(e => { const k = dayKey(e.t); sums[k] = (sums[k] || 0) + e.ml; });
+    const set = new Set();
+    for (const k in sums) if (sums[k] >= state.settings.goal) set.add(k);
+    return set;
+  }
+  function calcStreak(){
+    const set = goalDays(); let n = 0; const d = new Date();
+    if (!set.has(dayKey(d.getTime()))) d.setDate(d.getDate()-1);
+    while (set.has(dayKey(d.getTime()))) { n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+  function maxStreak(){
+    const ts = [...goalDays()].map(k => { const p = k.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]).getTime(); }).sort((a,b)=>a-b);
+    let best = 0, cur = 0, prev = null;
+    for (const t of ts) { cur = (prev !== null && Math.round((t-prev)/86400000) === 1) ? cur+1 : 1; best = Math.max(best,cur); prev = t; }
+    return best;
+  }
+
+  /* ── свои окошки вместо alert/confirm (WebView их блокирует) ── */
+  let dlgCb = null;
+  function askConfirm(msg, cb){ $('dlgMsg').textContent = msg; dlgCb = cb; $('dlgModal').classList.add('open'); }
+  $('dlgYes').onclick = () => { $('dlgModal').classList.remove('open'); if (dlgCb) dlgCb(); dlgCb = null; };
+  $('dlgNo').onclick = () => { $('dlgModal').classList.remove('open'); dlgCb = null; };
+  let toastTimer = null;
+  function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 2500); }
+
+  function render(){
+    const total = todayTotal(), goal = state.settings.goal;
+    const pct = Math.min(100, Math.round(total / goal * 100));
+    $('todayMl').textContent = fmt(total);
+    $('goalLabel').textContent = fmt(goal);
+    $('pctLabel').textContent = pct + '%';
+    $('progCircle').style.strokeDashoffset = 691.15 * (1 - pct/100);
+    $('water').style.height = pct + '%';
+    const h = new Date().getHours();
+    const g = h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+    $('greet').textContent = g + ', ' + (state.settings.name || 'друг') + '!';
+    const left = goal - total;
+    $('hint').textContent = total === 0 ? 'Начни день со стакана воды! 💧'
+      : left <= 0 ? 'Цель на сегодня достигнута! Так держать 🎉'
+      : 'Отличное начало! Осталось ' + (left >= 1000 ? (left/1000).toFixed(1).replace('.',',') + ' л' : fmt(left) + ' мл') + ' до дневной нормы.';
+    const streak = calcStreak();
+    $('streakTop').textContent = streak;
+    $('streakBig').textContent = streak;
+    const names = ['Стакан','Кружка','Бутылка','Большая'];
+    $('portions').innerHTML = state.settings.portions.map((v,i) =>
+      '<button class="portion" data-ml="'+v+'"><span class="p-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><path d="M6 4h12l-1.5 15a2 2 0 0 1-2 1.8h-5A2 2 0 0 1 7.5 19z"/><path d="M18 7h2a2 2 0 0 1 0 6h-2.6"/></svg></span><span><div class="p-val">+'+v+' мл</div><div class="p-name">'+names[i]+'</div></span></button>').join('');
+    $('dateLine').textContent = new Date().toLocaleDateString('ru-RU', {day:'numeric', month:'long', weekday:'short'}).toUpperCase();
+    document.documentElement.dataset.theme = state.settings.theme;
+    $('themeBtn').textContent = state.settings.theme === 'dark' ? '🌙' : '☀️';
+    $('verNow').textContent = APP_VERSION;
+  }
+
+  function addWater(ml){ if (!ml || ml <= 0) return; state.entries.push({t: Date.now(), ml: Math.round(ml)}); save(); render(); if (navigator.vibrate) navigator.vibrate(30); }
+  $('portions').addEventListener('click', e => { const b = e.target.closest('.portion'); if (b) addWater(+b.dataset.ml); });
+  $('addBtn').onclick = () => { addWater(+$('customMl').value); $('customMl').value = ''; };
+  $('undoBtn').onclick = () => {
+    const t = today();
+    const idx = [...state.entries].reverse().findIndex(e => dayKey(e.t) === t);
+    if (idx > -1) { state.entries.splice(state.entries.length - 1 - idx, 1); save(); render(); }
+  };
+  function clearAll(){
+    askConfirm('Удалить всю историю и сбросить серию? Это нельзя отменить.', () => {
+      state.entries = []; save(); render(); toast('История очищена');
+    });
+  }
+  $('clearBtn').onclick = clearAll;
+  $('resetBtn').onclick = clearAll;
+  $('themeBtn').onclick = () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; save(); render(); };
+
+  /* ── КАЛЕНДАРЬ ── */
+  let calView = new Date(); calView.setDate(1);
+  function renderCal(){
+    const y = calView.getFullYear(), m = calView.getMonth();
+    $('calTitle').textContent = calView.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
+    const start = (new Date(y,m,1).getDay() + 6) % 7;
+    const days = new Date(y,m+1,0).getDate();
+    let html = '';
+    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(w => html += '<div class="cal-wd">'+w+'</div>');
+    for (let i = 0; i < start; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= days; d++) {
+      const key = y+'-'+(m+1)+'-'+d;
+      const ml = sumDay(key);
+      const p = Math.min(1, ml / state.settings.goal);
+      const bg = ml > 0 ? 'background:rgba(34,211,238,'+(0.15+0.7*p).toFixed(2)+');color:#04263a;' : '';
+      const td = key === today() ? ' today' : '';
+      html += '<div class="cal-day'+td+'" style="'+bg+'" data-key="'+key+'">'+d+'</div>';
+    }
+    $('calGrid').innerHTML = html;
+    const yst = new Date(); yst.setDate(yst.getDate()-1);
+    $('calInfo').innerHTML = 'Вчера: <b style="color:var(--text)">' + fmt(sumDay(dayKey(yst.getTime()))) + ' мл</b><br>Нажми на день, чтобы посмотреть подробности.';
+  }
+  $('calGrid').addEventListener('click', e => {
+    const c = e.target.closest('.cal-day'); if (!c || !c.dataset.key) return;
+    const ml = sumDay(c.dataset.key);
+    const p = Math.round(ml / state.settings.goal * 100);
+    const d = new Date(c.dataset.key.split('-').map((n,i) => i===1 ? n-1 : +n));
+    $('calInfo').innerHTML = d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) + ': <b style="color:var(--text)">' + fmt(ml) + ' мл</b> (' + p + '% от цели)' + (p >= 100 ? ' 🎉' : '');
+  });
+  $('calPrev').onclick = () => { calView.setMonth(calView.getMonth()-1); renderCal(); };
+  $('calNext').onclick = () => { calView.setMonth(calView.getMonth()+1); renderCal(); };
+  $('calBtn').onclick = () => { renderCal(); $('calOverlay').classList.add('open'); };
+  $('calClose').onclick = () => $('calOverlay').classList.remove('open');
+  $('calOverlay').onclick = e => { if (e.target === $('calOverlay')) $('calOverlay').classList.remove('open'); };
+
+  /* ── ДОСТИЖЕНИЯ ── */
+  const totalAll = () => state.entries.reduce((s,e) => s + e.ml, 0);
+  const ACH = [
+    {ico:'💧', name:'Первый глоток', desc:'Записать первую порцию воды', test:() => state.entries.length > 0},
+    {ico:'🎯', name:'Цель взята', desc:'Выполнить дневную норму', test:() => goalDays().size >= 1},
+    {ico:'🔥', name:'Три дня подряд', desc:'Серия из 3 дней', test:() => maxStreak() >= 3},
+    {ico:'⚡', name:'Неделя силы', desc:'Серия из 7 дней', test:() => maxStreak() >= 7},
+    {ico:'🌊', name:'Десять литров', desc:'Выпить 10 000 мл всего', test:() => totalAll() >= 10000},
+    {ico:'🏆', name:'Месяц дисциплины', desc:'30 дней с выполненной нормой', test:() => goalDays().size >= 30},
+  ];
+  function renderAch(){
+    $('achList').innerHTML = ACH.map(a => {
+      const on = a.test();
+      return '<div class="ach'+(on?' on':'')+'"><div class="ach-ico">'+(on?a.ico:'🔒')+'</div><div><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+a.desc+'</div></div></div>';
+    }).join('');
+  }
+  $('achBtn').onclick = () => { renderAch(); $('achOverlay').classList.add('open'); };
+  $('achClose').onclick = () => $('achOverlay').classList.remove('open');
+  $('achOverlay').onclick = e => { if (e.target === $('achOverlay')) $('achOverlay').classList.remove('open'); };
+
+  /* ── НАСТРОЙКИ + УВЕДОМЛЕНИЯ ── */
+  function applyReminderUI(){
+    const r = state.settings.reminder;
+    $('remToggle').textContent = r.on ? 'Вкл' : 'Выкл';
+    $('remMins').value = r.mins;
+  }
+  function pushReminderToAndroid(){
+    const b = window.AndroidBridge;
+    if (b) { try { b.setReminder(state.settings.reminder.mins, state.settings.reminder.on); } catch(e){} }
+  }
+  $('remToggle').onclick = () => {
+    state.settings.reminder.on = !state.settings.reminder.on; save(); applyReminderUI(); pushReminderToAndroid();
+    if (state.settings.reminder.on && !window.AndroidBridge) toast('Напоминания работают только в собранном APK');
+  };
+  $('remTest').onclick = () => {
+    const b = window.AndroidBridge;
+    if (b) b.testNotification('Тестовое уведомление AquaFlow работает!');
+    else toast('Доступно только в собранном APK, не в предпросмотре');
+  };
+  $('settingsBtn').onclick = () => {
+    const s = state.settings;
+    $('setGoal').value = s.goal;
+    s.portions.forEach((v,i) => $('setP'+i).value = v);
+    $('setName').value = s.name;
+    applyReminderUI();
+    $('settingsOverlay').classList.add('open');
+  };
+  $('closeSettings').onclick = () => $('settingsOverlay').classList.remove('open');
+  $('settingsOverlay').onclick = e => { if (e.target === $('settingsOverlay')) $('settingsOverlay').classList.remove('open'); };
+  $('saveSettings').onclick = () => {
+    const s = state.settings;
+    s.goal = Math.max(100, +$('setGoal').value || 2000);
+    s.name = $('setName').value.trim() || 'Василий';
+    s.portions = [0,1,2,3].map(i => Math.max(1, +$('setP'+i).value || s.portions[i]));
+    s.reminder.mins = Math.max(5, +$('remMins').value || 60);
+    save(); render(); pushReminderToAndroid();
+    $('settingsOverlay').classList.remove('open');
+    toast('Настройки сохранены');
+  };
+
+  /* ── автопроверка обновлений ── */
+  function cmp(a,b){ const pa=a.split('.').map(Number), pb=b.split('.').map(Number); for(let i=0;i<3;i++) if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)-(pb[i]||0); return 0; }
+  let lastInfo = null;
+  async function checkUpdate(manual){
+    if (UPDATE_URL.includes('ТВОЙ_ЛОГИН')) { if (manual) toast('Впиши свой UPDATE_URL в код!'); return; }
+    try {
+      const r = await fetch(UPDATE_URL + '?t=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) throw 0;
+      const info = await r.json();
+      lastInfo = info;
+      if (cmp(info.version, APP_VERSION) > 0 && info.version !== state.dismissed) {
+        $('updVer').textContent = info.version;
+        $('updNotes').textContent = info.notes || 'Исправления и улучшения.';
+        $('updModal').classList.add('open');
+      } else if (manual) toast('У тебя последняя версия 💧');
+    } catch(e) { if (manual) toast('Не удалось проверить (нет интернета?)'); }
+  }
+  $('updDownload').onclick = () => { if (lastInfo && lastInfo.url) location.href = lastInfo.url; };
+  $('updLater').onclick = () => { if (lastInfo) { state.dismissed = lastInfo.version; save(); } $('updModal').classList.remove('open'); };
+  $('checkUpd').onclick = () => checkUpdate(true);
+
+  render();
+  pushReminderToAndroid();
+  checkUpdate(false);
+</script>
+</body>
+</html>
